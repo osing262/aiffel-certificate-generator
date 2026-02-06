@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>모두의연구소 Aiffel 수료증 생성기</title>
+
+    <!-- 외부 라이브러리 (CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- 인코딩 감지 라이브러리 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jschardet/3.0.0/jschardet.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- 수료증 템플릿용 폰트 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: #1a365d;
+            color: white;
+            padding: 20px 30px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .main-content {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .status-badge.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-badge.info {
+            background: #e7f1ff;
+            color: #004085;
+        }
+
+        .file-upload {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: #1a365d;
+            background: #f8f9fa;
+        }
+
+        .file-upload.dragover {
+            border-color: #1a365d;
+            background: #e7f1ff;
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .file-upload-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .file-upload-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .file-upload-text strong {
+            color: #1a365d;
+        }
+
+        .data-summary {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-top: 15px;
+        }
+
+        .data-summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .preview-container {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        .preview-area {
+            flex: 1;
+            background: #e8e8e8;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+        }
+
+        .preview-placeholder {
+            text-align: center;
+            color: #999;
+        }
+
+        .preview-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .preview-nav button {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .preview-nav button:hover:not(:disabled) {
+            background: #f0f0f0;
+        }
+
+        .preview-nav button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .preview-nav span {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #1a365d;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #2c5282;
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .progress-container {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .progress-container.active {
+            display: block;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1a365d, #2c5282);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* 수료증 템플릿 스타일 */
+        .certificate {
+            width: 595px;
+            height: 842px;
+            background: linear-gradient(135deg, #fffef8 0%, #fdfcf5 100%);
+            position: relative;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+
+        .certificate .border-outer {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 3px solid #1a365d;
+        }
+
+        .certificate .border-inner {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            right: 25px;
+            bottom: 25px;
+            border: 1px solid #1a365d;
+        }
+
+        .certificate .corner {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+        }
+
+        .certificate .corner svg { width: 100%; height: 100%; }
+        .certificate .corner-tl { top: 30px; left: 30px; }
+        .certificate .corner-tr { top: 30px; right: 30px; transform: rotate(90deg); }
+        .certificate .corner-bl { bottom: 30px; left: 30px; transform: rotate(-90deg); }
+        .certificate .corner-br { bottom: 30px; right: 30px; transform: rotate(180deg); }
+
+        .certificate .content {
+            position: absolute;
+            top: 55px;
+            left: 55px;
+            right: 55px;
+            bottom: 55px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .certificate .cert-header {
+            text-align: center;
+            margin-bottom: 18px;
+            margin-top: 10px;
+        }
+
+        .certificate .title-main {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: #1a365d;
+            letter-spacing: 3px;
+            margin-bottom: 6px;
+            white-space: nowrap;
+        }
+
+        .certificate .title-sub {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 10px;
+            font-weight: 400;
+            color: #888;
+            letter-spacing: 2px;
+        }
+
+        .certificate .divider {
+            width: 120px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #c9a227, transparent);
+            margin: 15px 0;
+        }
+
+        .certificate .person-section {
+            text-align: center;
+            margin-bottom: 18px;
+            width: 100%;
+        }
+
+        .certificate .person-name-wrapper {
+            display: inline-block;
+            position: relative;
+            padding: 8px 40px;
+        }
+
+        .certificate .person-name-wrapper::before,
+        .certificate .person-name-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 30px;
+            height: 1px;
+        }
+
+        .certificate .person-name-wrapper::before {
+            left: 0;
+            background: linear-gradient(90deg, transparent, #c9a227);
+        }
+
+        .certificate .person-name-wrapper::after {
+            right: 0;
+            background: linear-gradient(90deg, #c9a227, transparent);
+        }
+
+        .certificate .person-name {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a365d;
+            letter-spacing: 12px;
+        }
+
+        .certificate .person-birth {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 12px;
+            color: #777;
+            margin-top: 6px;
+        }
+
+        .certificate .course-section {
+            background: linear-gradient(135deg, #f8f6f0 0%, #f5f3eb 100%);
+            border: 1px solid #e0ddd5;
+            border-radius: 5px;
+            padding: 14px 25px;
+            margin-bottom: 16px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .certificate .course-label {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 9px;
+            color: #888;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .certificate .course-name {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a365d;
+            margin-bottom: 8px;
+        }
+
+        .certificate .course-period {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 11px;
+            color: #555;
+        }
+
+        .certificate .skills-section {
+            margin-bottom: 16px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .certificate .skills-title {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 9px;
+            font-weight: 600;
+            color: #888;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .certificate .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .certificate .skill-item {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 10px;
+            color: #444;
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 5px 12px;
+            border-radius: 15px;
+        }
+
+        .certificate .statement {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 13px;
+            color: #333;
+            text-align: center;
+            margin-bottom: 18px;
+            line-height: 1.8;
+        }
+
+        .certificate .signature-section {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .certificate .date {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 14px;
+        }
+
+        .certificate .org-name {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a365d;
+            margin-bottom: 3px;
+        }
+
+        .certificate .representative {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .certificate .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            width: 100%;
+            margin-top: auto;
+            padding: 0 5px;
+        }
+
+        .certificate .qr-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .certificate .qr-code {
+            width: 55px;
+            height: 55px;
+            background: #fff;
+            padding: 3px;
+            border: 1px solid #ddd;
+        }
+
+        .certificate .qr-code canvas,
+        .certificate .qr-code img {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .certificate .qr-label {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 8px;
+            color: #888;
+            text-align: center;
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+
+        .certificate .contact-section { text-align: center; }
+
+        .certificate .contact {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 9px;
+            color: #888;
+            line-height: 1.6;
+        }
+
+        .certificate .ribbon-medal-svg {
+            width: 80px;
+            height: 90px;
+        }
+
+        /* 렌더링용 숨김 컨테이너 */
+        #render-container {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+        }
+
+        .error-list {
+            background: #fff5f5;
+            border: 1px solid #fed7d7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .error-list-title {
+            font-weight: 600;
+            color: #c53030;
+            margin-bottom: 10px;
+        }
+
+        .error-list ul {
+            margin-left: 20px;
+            color: #742a2a;
+            font-size: 14px;
+        }
+
+        .error-list li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 모두의연구소 Aiffel 수료증 생성기</h1>
+            <p>수료생 명단을 업로드하여 PDF 수료증을 일괄 생성합니다.</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 섹션 1: 과정정보 업로드 -->
+            <div class="section">
+                <div class="section-title">
+                    <span>1. 과정정보 업로드</span>
+                    <span id="course-status" class="status-badge info">대기중</span>
+                </div>
+                <div class="file-upload" id="course-upload">
+                    <input type="file" id="course-file" accept=".csv">
+                    <div class="file-upload-icon">📚</div>
+                    <div class="file-upload-text">
+                        <strong>클릭하여 과정정보 CSV 파일 선택</strong> 또는 파일을 드래그하세요<br>
+                        <small>(과정명, 기수, 개강일, 종강일, 총시간, 획득직무역량, QR_URL 컬럼 필요)</small>
+                    </div>
+                </div>
+                <div id="course-summary" class="data-summary" style="display: none;">
+                    <div class="data-summary-row">
+                        <span>로드된 과정 수</span>
+                        <strong id="course-count">0개</strong>
+                    </div>
+                    <div id="course-list"></div>
+                </div>
+            </div>
+
+            <!-- 섹션 2: 수료생 명단 업로드 -->
+            <div class="section">
+                <div class="section-title">
+                    <span>2. 수료생 명단 업로드</span>
+                    <span id="graduate-status" class="status-badge info">대기중</span>
+                </div>
+                <div class="file-upload" id="graduate-upload">
+                    <input type="file" id="graduate-file" accept=".csv">
+                    <div class="file-upload-icon">📁</div>
+                    <div class="file-upload-text">
+                        <strong>클릭하여 CSV 파일 선택</strong> 또는 파일을 드래그하세요<br>
+                        <small>(과정명, 기수, 성명, 생년월일 컬럼 필요)</small>
+                    </div>
+                </div>
+                <div id="graduate-summary" class="data-summary" style="display: none;">
+                    <div class="data-summary-row">
+                        <span>총 수료생 수</span>
+                        <strong id="graduate-count">0명</strong>
+                    </div>
+                    <div class="data-summary-row">
+                        <span>과정 매칭 성공</span>
+                        <strong id="match-count">0명</strong>
+                    </div>
+                    <div class="data-summary-row">
+                        <span>과정 매칭 실패</span>
+                        <strong id="unmatch-count" style="color: #c53030;">0명</strong>
+                    </div>
+                </div>
+                <div id="error-list" class="error-list" style="display: none;">
+                    <div class="error-list-title">⚠️ 매칭 실패 목록</div>
+                    <ul id="error-items"></ul>
+                </div>
+            </div>
+
+            <!-- 섹션 3: 미리보기 -->
+            <div class="section">
+                <div class="section-title">
+                    <span>3. 수료증 미리보기</span>
+                </div>
+                <div class="preview-area" id="preview-area">
+                    <div class="preview-placeholder">
+                        <div style="font-size: 60px; margin-bottom: 10px;">📄</div>
+                        <p>과정정보와 수료생 명단을 불러오면<br>여기에 미리보기가 표시됩니다.</p>
+                    </div>
+                </div>
+                <div class="preview-nav" id="preview-nav" style="display: none;">
+                    <button onclick="prevPreview()" id="prev-btn">◀ 이전</button>
+                    <span id="preview-counter">1 / 1</span>
+                    <button onclick="nextPreview()" id="next-btn">다음 ▶</button>
+                </div>
+            </div>
+
+            <!-- 섹션 4: PDF 생성 -->
+            <div class="section">
+                <div class="section-title">
+                    <span>4. PDF 생성 및 다운로드</span>
+                </div>
+                <button class="btn btn-primary btn-block" id="generate-btn" onclick="generatePDFs()" disabled>
+                    🔄 전체 수료증 PDF 생성 및 다운로드
+                </button>
+                <div class="progress-container" id="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill" id="progress-fill" style="width: 0%;">0%</div>
+                    </div>
+                    <div class="progress-text" id="progress-text">준비 중...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 렌더링용 숨김 컨테이너 -->
+    <div id="render-container"></div>
+
+    <script>
+        // 전역 변수
+        let coursesData = [];
+        let graduatesData = [];
+        let matchedData = [];
+        let currentPreviewIndex = 0;
+
+        // 과정정보 파일 업로드 처리
+        const courseUpload = document.getElementById('course-upload');
+        const courseFile = document.getElementById('course-file');
+
+        courseUpload.addEventListener('click', () => courseFile.click());
+
+        courseUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            courseUpload.classList.add('dragover');
+        });
+
+        courseUpload.addEventListener('dragleave', () => {
+            courseUpload.classList.remove('dragover');
+        });
+
+        courseUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            courseUpload.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.name.endsWith('.csv')) {
+                handleCourseFile(file);
+            } else {
+                alert('CSV 파일만 업로드 가능합니다.');
+            }
+        });
+
+        courseFile.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                handleCourseFile(e.target.files[0]);
+            }
+        });
+
+        // CSV 파일을 인코딩 자동 감지하여 읽기
+        function readFileWithEncoding(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const uint8Array = new Uint8Array(e.target.result);
+
+                    // 인코딩 감지
+                    const detected = jschardet.detect(uint8Array);
+                    let encoding = 'UTF-8';
+
+                    if (detected && detected.encoding) {
+                        // EUC-KR, CP949 등 한글 인코딩 처리
+                        if (detected.encoding.toUpperCase().includes('EUC') ||
+                            detected.encoding.toUpperCase().includes('CP949') ||
+                            detected.encoding.toUpperCase() === 'ISO-8859-1') {
+                            encoding = 'EUC-KR';
+                        }
+                    }
+
+                    // 감지된 인코딩으로 다시 읽기
+                    const textReader = new FileReader();
+                    textReader.onload = function(e) {
+                        resolve(e.target.result);
+                    };
+                    textReader.onerror = reject;
+                    textReader.readAsText(file, encoding);
+                };
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        async function handleCourseFile(file) {
+            const statusBadge = document.getElementById('course-status');
+            statusBadge.className = 'status-badge info';
+            statusBadge.textContent = '파싱중...';
+
+            try {
+                const csvText = await readFileWithEncoding(file);
+                const result = Papa.parse(csvText, {
+                    header: true,
+                    skipEmptyLines: true
+                });
+
+                if (result.errors.length > 0) {
+                    statusBadge.className = 'status-badge error';
+                    statusBadge.textContent = '✗ 파싱 실패';
+                    alert('CSV 파싱 오류: ' + result.errors[0].message);
+                    return;
+                }
+
+                coursesData = result.data;
+
+                // UI 업데이트
+                statusBadge.className = 'status-badge success';
+                statusBadge.textContent = '✓ 로드 완료';
+
+                document.getElementById('course-summary').style.display = 'block';
+                document.getElementById('course-count').textContent = coursesData.length + '개';
+
+                // 과정 목록 표시
+                const courseList = document.getElementById('course-list');
+                courseList.innerHTML = coursesData.map(c => `
+                    <div class="data-summary-row">
+                        <span>${c['과정명']} ${c['기수']}기</span>
+                        <small>${c['개강일']} ~ ${c['종강일']}</small>
+                    </div>
+                `).join('');
+
+                // 파일명 표시
+                courseUpload.querySelector('.file-upload-text').innerHTML = `
+                    <strong>✓ ${file.name}</strong><br>
+                    <small>다른 파일을 선택하려면 클릭하세요</small>
+                `;
+
+                // 이미 수료생 데이터가 있으면 다시 매칭
+                if (graduatesData.length > 0) {
+                    matchGraduatesWithCourses();
+                }
+
+                checkReadyState();
+            } catch (error) {
+                statusBadge.className = 'status-badge error';
+                statusBadge.textContent = '✗ 파싱 실패';
+                alert('파일 읽기 오류: ' + error.message);
+            }
+        }
+
+        // 수료생 파일 업로드 처리
+        const graduateUpload = document.getElementById('graduate-upload');
+        const graduateFile = document.getElementById('graduate-file');
+
+        graduateUpload.addEventListener('click', () => graduateFile.click());
+
+        graduateUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            graduateUpload.classList.add('dragover');
+        });
+
+        graduateUpload.addEventListener('dragleave', () => {
+            graduateUpload.classList.remove('dragover');
+        });
+
+        graduateUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            graduateUpload.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.name.endsWith('.csv')) {
+                handleGraduateFile(file);
+            } else {
+                alert('CSV 파일만 업로드 가능합니다.');
+            }
+        });
+
+        graduateFile.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                handleGraduateFile(e.target.files[0]);
+            }
+        });
+
+        async function handleGraduateFile(file) {
+            const statusBadge = document.getElementById('graduate-status');
+            statusBadge.className = 'status-badge info';
+            statusBadge.textContent = '파싱중...';
+
+            try {
+                const csvText = await readFileWithEncoding(file);
+                const result = Papa.parse(csvText, {
+                    header: true,
+                    skipEmptyLines: true
+                });
+
+                if (result.errors.length > 0) {
+                    statusBadge.className = 'status-badge error';
+                    statusBadge.textContent = '✗ 파싱 실패';
+                    alert('CSV 파싱 오류: ' + result.errors[0].message);
+                    return;
+                }
+
+                graduatesData = result.data;
+                matchGraduatesWithCourses();
+
+                statusBadge.className = 'status-badge success';
+                statusBadge.textContent = '✓ 업로드 완료';
+
+                // 파일명 표시
+                graduateUpload.querySelector('.file-upload-text').innerHTML = `
+                    <strong>✓ ${file.name}</strong><br>
+                    <small>다른 파일을 선택하려면 클릭하세요</small>
+                `;
+            } catch (error) {
+                statusBadge.className = 'status-badge error';
+                statusBadge.textContent = '✗ 파싱 실패';
+                alert('파일 읽기 오류: ' + error.message);
+            }
+        }
+
+        function matchGraduatesWithCourses() {
+            matchedData = [];
+            const errors = [];
+
+            graduatesData.forEach((grad, index) => {
+                const course = coursesData.find(c =>
+                    c['과정명'] === grad['과정명'] &&
+                    c['기수'].toString() === grad['기수'].toString()
+                );
+
+                if (course) {
+                    matchedData.push({
+                        ...grad,
+                        course: course
+                    });
+                } else {
+                    errors.push(`${index + 2}행: ${grad['성명']} - "${grad['과정명']}" ${grad['기수']}기 (과정 없음)`);
+                }
+            });
+
+            // UI 업데이트
+            document.getElementById('graduate-summary').style.display = 'block';
+            document.getElementById('graduate-count').textContent = graduatesData.length + '명';
+            document.getElementById('match-count').textContent = matchedData.length + '명';
+            document.getElementById('unmatch-count').textContent = errors.length + '명';
+
+            // 오류 목록 표시
+            const errorList = document.getElementById('error-list');
+            const errorItems = document.getElementById('error-items');
+
+            if (errors.length > 0) {
+                errorList.style.display = 'block';
+                errorItems.innerHTML = errors.map(e => `<li>${e}</li>`).join('');
+            } else {
+                errorList.style.display = 'none';
+            }
+
+            checkReadyState();
+
+            // 미리보기 업데이트
+            if (matchedData.length > 0) {
+                currentPreviewIndex = 0;
+                updatePreview();
+            }
+        }
+
+        function checkReadyState() {
+            const generateBtn = document.getElementById('generate-btn');
+            generateBtn.disabled = !(coursesData.length > 0 && matchedData.length > 0);
+        }
+
+        // 미리보기 관련
+        function updatePreview() {
+            if (matchedData.length === 0) return;
+
+            const previewArea = document.getElementById('preview-area');
+            const previewNav = document.getElementById('preview-nav');
+            const data = matchedData[currentPreviewIndex];
+
+            previewArea.innerHTML = createCertificateHTML(data);
+            previewNav.style.display = 'flex';
+
+            // QR 코드 생성
+            generateQRCode(data.course['QR_URL'], previewArea.querySelector('.qr-code'));
+
+            // 네비게이션 업데이트
+            document.getElementById('preview-counter').textContent =
+                `${currentPreviewIndex + 1} / ${matchedData.length}`;
+            document.getElementById('prev-btn').disabled = currentPreviewIndex === 0;
+            document.getElementById('next-btn').disabled = currentPreviewIndex === matchedData.length - 1;
+        }
+
+        function prevPreview() {
+            if (currentPreviewIndex > 0) {
+                currentPreviewIndex--;
+                updatePreview();
+            }
+        }
+
+        function nextPreview() {
+            if (currentPreviewIndex < matchedData.length - 1) {
+                currentPreviewIndex++;
+                updatePreview();
+            }
+        }
+
+        // 날짜 포맷팅
+        function formatDate(dateStr, style = 'dot') {
+            const date = new Date(dateStr);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+
+            if (style === 'korean') {
+                return `${year}년 ${month}월 ${day}일`;
+            }
+            return `${year}. ${month}. ${day}.`;
+        }
+
+        function formatBirthDate(dateStr) {
+            const date = new Date(dateStr);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}. ${month}. ${day}.`;
+        }
+
+        // 이름 포맷팅 (글자 사이 공백)
+        function formatName(name) {
+            return name.split('').join(' ');
+        }
+
+        // 수료증 HTML 생성
+        function createCertificateHTML(data) {
+            const course = data.course;
+            const skills = course['획득직무역량'].split('|');
+            const periodText = `${formatDate(course['개강일'])} ~ ${formatDate(course['종강일'])} (총 ${course['총시간']}시간)`;
+            const completionDate = formatDate(course['종강일'], 'korean');
+
+            return `
+                <div class="certificate">
+                    <div class="border-outer"></div>
+                    <div class="border-inner"></div>
+
+                    <div class="corner corner-tl">
+                        <svg viewBox="0 0 50 50" fill="none"><path d="M5 45 L5 5 L45 5" stroke="#c9a227" stroke-width="2" fill="none"/><path d="M10 35 L10 10 L35 10" stroke="#c9a227" stroke-width="1" fill="none"/><circle cx="5" cy="5" r="3" fill="#c9a227"/></svg>
+                    </div>
+                    <div class="corner corner-tr">
+                        <svg viewBox="0 0 50 50" fill="none"><path d="M5 45 L5 5 L45 5" stroke="#c9a227" stroke-width="2" fill="none"/><path d="M10 35 L10 10 L35 10" stroke="#c9a227" stroke-width="1" fill="none"/><circle cx="5" cy="5" r="3" fill="#c9a227"/></svg>
+                    </div>
+                    <div class="corner corner-bl">
+                        <svg viewBox="0 0 50 50" fill="none"><path d="M5 45 L5 5 L45 5" stroke="#c9a227" stroke-width="2" fill="none"/><path d="M10 35 L10 10 L35 10" stroke="#c9a227" stroke-width="1" fill="none"/><circle cx="5" cy="5" r="3" fill="#c9a227"/></svg>
+                    </div>
+                    <div class="corner corner-br">
+                        <svg viewBox="0 0 50 50" fill="none"><path d="M5 45 L5 5 L45 5" stroke="#c9a227" stroke-width="2" fill="none"/><path d="M10 35 L10 10 L35 10" stroke="#c9a227" stroke-width="1" fill="none"/><circle cx="5" cy="5" r="3" fill="#c9a227"/></svg>
+                    </div>
+
+                    <div class="content">
+                        <div class="cert-header">
+                            <div class="title-main">Aiffel AI 캠퍼스 수료증</div>
+                            <div class="title-sub">AIFFEL AI CAMPUS CERTIFICATE</div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <div class="person-section">
+                            <div class="person-name-wrapper">
+                                <span class="person-name">${formatName(data['성명'])}</span>
+                            </div>
+                            <div class="person-birth">생년월일 : ${formatBirthDate(data['생년월일'])}</div>
+                        </div>
+
+                        <div class="course-section">
+                            <div class="course-label">훈 련 과 정</div>
+                            <div class="course-name">${course['과정명']} ${course['기수']}기</div>
+                            <div class="course-period">${periodText}</div>
+                        </div>
+
+                        <div class="skills-section">
+                            <div class="skills-title">획 득  직 무  역 량</div>
+                            <div class="skills-list">
+                                ${skills.map(s => `<span class="skill-item">${s}</span>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="statement">
+                            위 사람은 상기 훈련과정을 성실히 이수하고<br>
+                            소정의 과정을 수료하였음을 증명합니다.
+                        </div>
+
+                        <div class="signature-section">
+                            <div class="date">${completionDate}</div>
+                            <div class="org-name">모두의연구소</div>
+                            <div class="representative">대표 김승일</div>
+                        </div>
+
+                        <div class="footer">
+                            <div class="qr-section">
+                                <div class="qr-code"></div>
+                                <div class="qr-label">과정 개요 및<br>프로젝트 결과</div>
+                            </div>
+
+                            <div class="contact-section">
+                                <div class="contact">
+                                    문의 : 02-XXX-XXXX<br>
+                                    aicampus@modulabs.co.kr
+                                </div>
+                            </div>
+
+                            <svg class="ribbon-medal-svg" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="goldOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#f4d03f"/>
+                                        <stop offset="50%" stop-color="#c9a227"/>
+                                        <stop offset="100%" stop-color="#f4d03f"/>
+                                    </linearGradient>
+                                    <linearGradient id="goldInner" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#c9a227"/>
+                                        <stop offset="50%" stop-color="#f4d03f"/>
+                                        <stop offset="100%" stop-color="#c9a227"/>
+                                    </linearGradient>
+                                    <linearGradient id="ribbon" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#1a365d"/>
+                                        <stop offset="50%" stop-color="#2c5282"/>
+                                        <stop offset="100%" stop-color="#1a365d"/>
+                                    </linearGradient>
+                                    <filter id="shadow">
+                                        <feDropShadow dx="1" dy="2" stdDeviation="2" flood-opacity="0.25"/>
+                                    </filter>
+                                </defs>
+                                <path d="M42 32 L38 32 Q25 50, 15 90 L15 108 L22 98 L29 108 L29 85 Q35 55, 42 38 Z" fill="url(#ribbon)"/>
+                                <path d="M58 32 L62 32 Q75 50, 85 90 L85 108 L78 98 L71 108 L71 85 Q65 55, 58 38 Z" fill="url(#ribbon)"/>
+                                <circle cx="50" cy="30" r="26" fill="url(#goldOuter)" stroke="#a8860c" stroke-width="2" filter="url(#shadow)"/>
+                                <circle cx="50" cy="30" r="19" fill="url(#goldInner)" stroke="#a8860c" stroke-width="1.5"/>
+                                <polygon points="50,14 53,24 64,24 55,31 58,42 50,35 42,42 45,31 36,24 47,24" fill="#8b6914"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // QR 코드 생성
+        function generateQRCode(url, container) {
+            container.innerHTML = '';
+            new QRCode(container, {
+                text: url,
+                width: 49,
+                height: 49,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+
+        // PDF 일괄 생성
+        async function generatePDFs() {
+            const { jsPDF } = window.jspdf;
+            const zip = new JSZip();
+            const today = new Date().toISOString().split('T')[0];
+            const folder = zip.folder(today);
+
+            const generateBtn = document.getElementById('generate-btn');
+            const progressContainer = document.getElementById('progress-container');
+            const progressFill = document.getElementById('progress-fill');
+            const progressText = document.getElementById('progress-text');
+
+            generateBtn.disabled = true;
+            progressContainer.classList.add('active');
+
+            const renderContainer = document.getElementById('render-container');
+
+            for (let i = 0; i < matchedData.length; i++) {
+                const data = matchedData[i];
+                const progress = Math.round(((i + 1) / matchedData.length) * 100);
+
+                progressFill.style.width = progress + '%';
+                progressFill.textContent = progress + '%';
+                progressText.textContent = `${data['성명']} 수료증 생성 중... (${i + 1}/${matchedData.length})`;
+
+                // 수료증 HTML 생성
+                renderContainer.innerHTML = createCertificateHTML(data);
+                const certElement = renderContainer.querySelector('.certificate');
+
+                // QR 코드 생성 및 대기
+                const qrContainer = certElement.querySelector('.qr-code');
+                generateQRCode(data.course['QR_URL'], qrContainer);
+
+                // QR 코드 렌더링 대기
+                await new Promise(resolve => setTimeout(resolve, 100));
+
+                // HTML to Canvas
+                const canvas = await html2canvas(certElement, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#fffef8'
+                });
+
+                // Canvas to PDF
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'px',
+                    format: [595, 842]
+                });
+
+                const imgData = canvas.toDataURL('image/png');
+                pdf.addImage(imgData, 'PNG', 0, 0, 595, 842);
+
+                // 파일명 생성 (공백 제거)
+                const courseName = data.course['과정명'].replace(/\s+/g, '');
+                const fileName = `${courseName}_${data.course['기수']}기_${data['성명']}.pdf`;
+
+                // ZIP에 추가
+                folder.file(fileName, pdf.output('blob'));
+
+                // UI 반응성을 위한 짧은 대기
+                await new Promise(resolve => setTimeout(resolve, 50));
+            }
+
+            progressText.textContent = 'ZIP 파일 생성 중...';
+
+            // ZIP 다운로드
+            const zipBlob = await zip.generateAsync({ type: 'blob' });
+            const downloadLink = document.createElement('a');
+            downloadLink.href = URL.createObjectURL(zipBlob);
+            downloadLink.download = `${today}_수료증.zip`;
+            downloadLink.click();
+
+            // 완료 처리
+            progressText.textContent = '✓ 완료! ZIP 파일이 다운로드됩니다.';
+            generateBtn.disabled = false;
+
+            // 렌더 컨테이너 초기화
+            renderContainer.innerHTML = '';
+        }
+    </script>
+</body>
+</html>

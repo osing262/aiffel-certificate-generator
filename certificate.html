@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aiffel AI 캠퍼스 수료증</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #e8e8e8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .certificate {
+            width: 595px;
+            height: 842px;
+            background: linear-gradient(135deg, #fffef8 0%, #fdfcf5 100%);
+            position: relative;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+        
+        .border-outer {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 3px solid #1a365d;
+        }
+        
+        .border-inner {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            right: 25px;
+            bottom: 25px;
+            border: 1px solid #1a365d;
+        }
+        
+        .corner {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+        }
+        
+        .corner svg { width: 100%; height: 100%; }
+        .corner-tl { top: 30px; left: 30px; }
+        .corner-tr { top: 30px; right: 30px; transform: rotate(90deg); }
+        .corner-bl { bottom: 30px; left: 30px; transform: rotate(-90deg); }
+        .corner-br { bottom: 30px; right: 30px; transform: rotate(180deg); }
+        
+        .content {
+            position: absolute;
+            top: 55px;
+            left: 55px;
+            right: 55px;
+            bottom: 55px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 18px;
+            margin-top: 10px;
+        }
+        
+        .title-main {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: #1a365d;
+            letter-spacing: 3px;
+            margin-bottom: 6px;
+            white-space: nowrap;
+        }
+        
+        .title-sub {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 10px;
+            font-weight: 400;
+            color: #888;
+            letter-spacing: 2px;
+        }
+        
+        .divider {
+            width: 120px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #c9a227, transparent);
+            margin: 15px 0;
+        }
+        
+        .person-section {
+            text-align: center;
+            margin-bottom: 18px;
+            width: 100%;
+        }
+        
+        .person-name-wrapper {
+            display: inline-block;
+            position: relative;
+            padding: 8px 40px;
+        }
+        
+        .person-name-wrapper::before,
+        .person-name-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 30px;
+            height: 1px;
+        }
+        
+        .person-name-wrapper::before {
+            left: 0;
+            background: linear-gradient(90deg, transparent, #c9a227);
+        }
+        
+        .person-name-wrapper::after {
+            right: 0;
+            background: linear-gradient(90deg, #c9a227, transparent);
+        }
+        
+        .person-name {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a365d;
+            letter-spacing: 12px;
+        }
+        
+        .person-birth {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 12px;
+            color: #777;
+            margin-top: 6px;
+        }
+        
+        .course-section {
+            background: linear-gradient(135deg, #f8f6f0 0%, #f5f3eb 100%);
+            border: 1px solid #e0ddd5;
+            border-radius: 5px;
+            padding: 14px 25px;
+            margin-bottom: 16px;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .course-label {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 9px;
+            color: #888;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+        
+        .course-name {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a365d;
+            margin-bottom: 8px;
+        }
+        
+        .course-period {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 11px;
+            color: #555;
+        }
+        
+        .skills-section {
+            margin-bottom: 16px;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .skills-title {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 9px;
+            font-weight: 600;
+            color: #888;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+        
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .skill-item {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 10px;
+            color: #444;
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 5px 12px;
+            border-radius: 15px;
+        }
+        
+        .statement {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 13px;
+            color: #333;
+            text-align: center;
+            margin-bottom: 18px;
+            line-height: 1.8;
+        }
+        
+        .signature-section {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        
+        .date {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 14px;
+        }
+        
+        .org-name {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a365d;
+            margin-bottom: 3px;
+        }
+        
+        .representative {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 12px;
+            color: #555;
+        }
+        
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            width: 100%;
+            margin-top: auto;
+            padding: 0 5px;
+        }
+        
+        .qr-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .qr-code {
+            width: 55px;
+            height: 55px;
+            background: #fff;
+            padding: 3px;
+            border: 1px solid #ddd;
+        }
+        
+        .qr-code svg { width: 100%; height: 100%; }
+        
+        .qr-label {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 8px;
+            color: #888;
+            text-align: center;
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+        
+        .contact-section { text-align: center; }
+        
+        .contact {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 9px;
+            color: #888;
+            line-height: 1.6;
+        }
+        
+        .ribbon-medal-svg {
+            width: 80px;
+            height: 90px;
+        }
+    </style>
+</head>
+<body>
+    <div class="certificate">
+        <div class="border-outer"></div>
+        <div class="border-inner"></div>
+        
+        <div class="corner corner-tl">
+            <svg viewBox="0 0 50 50" fill="none"><path d="M5 45 L5 5 L45 5" stroke="#c9a227" stroke-width="2" fill="none"/><path d="M10 35 L10 10 L35 10" stroke="#c9a227" stroke-width="1" fill="none"/><circle cx="5" cy="5" r="3" fill="#c9a227"/></svg>
+        </div>
+        <div class="corner corner-tr">
+            <svg viewBox="0 0 50 50" fill="none"><path d="M5 45 L5 5 L45 5" stroke="#c9a227" stroke-width="2" fill="none"/><path d="M10 35 L10 10 L35 10" stroke="#c9a227" stroke-width="1" fill="none"/><circle cx="5" cy="5" r="3" fill="#c9a227"/></svg>
+        </div>
+        <div class="corner corner-bl">
+            <svg viewBox="0 0 50 50" fill="none"><path d="M5 45 L5 5 L45 5" stroke="#c9a227" stroke-width="2" fill="none"/><path d="M10 35 L10 10 L35 10" stroke="#c9a227" stroke-width="1" fill="none"/><circle cx="5" cy="5" r="3" fill="#c9a227"/></svg>
+        </div>
+        <div class="corner corner-br">
+            <svg viewBox="0 0 50 50" fill="none"><path d="M5 45 L5 5 L45 5" stroke="#c9a227" stroke-width="2" fill="none"/><path d="M10 35 L10 10 L35 10" stroke="#c9a227" stroke-width="1" fill="none"/><circle cx="5" cy="5" r="3" fill="#c9a227"/></svg>
+        </div>
+        
+        <div class="content">
+            <div class="header">
+                <div class="title-main">Aiffel AI 캠퍼스 수료증</div>
+                <div class="title-sub">AIFFEL AI CAMPUS CERTIFICATE</div>
+            </div>
+            
+            <div class="divider"></div>
+            
+            <div class="person-section">
+                <div class="person-name-wrapper">
+                    <span class="person-name">홍 길 동</span>
+                </div>
+                <div class="person-birth">생년월일 : 1995. 01. 01.</div>
+            </div>
+            
+            <div class="course-section">
+                <div class="course-label">훈 련 과 정</div>
+                <div class="course-name">LLM 기반 MLOps 전문가 과정</div>
+                <div class="course-period">2026. 03. 02. ~ 2026. 08. 29. (총 960시간)</div>
+            </div>
+            
+            <div class="skills-section">
+                <div class="skills-title">획 득  직 무  역 량</div>
+                <div class="skills-list">
+                    <span class="skill-item">LLM 파인튜닝 및 프롬프트 엔지니어링</span>
+                    <span class="skill-item">ML 파이프라인 설계 및 자동화</span>
+                    <span class="skill-item">모델 서빙 및 API 배포</span>
+                    <span class="skill-item">MLOps 인프라 구축 및 모니터링</span>
+                </div>
+            </div>
+            
+            <div class="statement">
+                위 사람은 상기 훈련과정을 성실히 이수하고<br>
+                소정의 과정을 수료하였음을 증명합니다.
+            </div>
+            
+            <div class="signature-section">
+                <div class="date">2026년 08월 29일</div>
+                <div class="org-name">모두의연구소</div>
+                <div class="representative">대표 김승일</div>
+            </div>
+            
+            <div class="footer">
+                <div class="qr-section">
+                    <div class="qr-code">
+                        <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="0" y="0" width="14" height="14" fill="#000"/><rect x="2" y="2" width="10" height="10" fill="#fff"/><rect x="4" y="4" width="6" height="6" fill="#000"/>
+                            <rect x="46" y="0" width="14" height="14" fill="#000"/><rect x="48" y="2" width="10" height="10" fill="#fff"/><rect x="50" y="4" width="6" height="6" fill="#000"/>
+                            <rect x="0" y="46" width="14" height="14" fill="#000"/><rect x="2" y="48" width="10" height="10" fill="#fff"/><rect x="4" y="50" width="6" height="6" fill="#000"/>
+                            <rect x="16" y="0" width="2" height="2" fill="#000"/><rect x="20" y="0" width="2" height="2" fill="#000"/><rect x="26" y="0" width="2" height="2" fill="#000"/><rect x="32" y="0" width="2" height="2" fill="#000"/><rect x="38" y="0" width="2" height="2" fill="#000"/>
+                            <rect x="16" y="4" width="2" height="2" fill="#000"/><rect x="22" y="4" width="2" height="2" fill="#000"/><rect x="28" y="4" width="2" height="2" fill="#000"/><rect x="34" y="4" width="2" height="2" fill="#000"/><rect x="40" y="4" width="2" height="2" fill="#000"/>
+                            <rect x="18" y="8" width="2" height="2" fill="#000"/><rect x="24" y="8" width="2" height="2" fill="#000"/><rect x="30" y="8" width="2" height="2" fill="#000"/><rect x="36" y="8" width="2" height="2" fill="#000"/><rect x="42" y="8" width="2" height="2" fill="#000"/>
+                            <rect x="16" y="12" width="2" height="2" fill="#000"/><rect x="20" y="12" width="2" height="2" fill="#000"/><rect x="26" y="12" width="2" height="2" fill="#000"/><rect x="32" y="12" width="2" height="2" fill="#000"/><rect x="38" y="12" width="2" height="2" fill="#000"/>
+                            <rect x="0" y="16" width="2" height="2" fill="#000"/><rect x="4" y="16" width="2" height="2" fill="#000"/><rect x="8" y="16" width="2" height="2" fill="#000"/><rect x="16" y="16" width="2" height="2" fill="#000"/><rect x="22" y="16" width="2" height="2" fill="#000"/><rect x="28" y="16" width="2" height="2" fill="#000"/><rect x="34" y="16" width="2" height="2" fill="#000"/><rect x="40" y="16" width="2" height="2" fill="#000"/><rect x="46" y="16" width="2" height="2" fill="#000"/><rect x="52" y="16" width="2" height="2" fill="#000"/><rect x="56" y="16" width="2" height="2" fill="#000"/>
+                            <rect x="2" y="20" width="2" height="2" fill="#000"/><rect x="6" y="20" width="2" height="2" fill="#000"/><rect x="12" y="20" width="2" height="2" fill="#000"/><rect x="18" y="20" width="2" height="2" fill="#000"/><rect x="24" y="20" width="2" height="2" fill="#000"/><rect x="30" y="20" width="2" height="2" fill="#000"/><rect x="36" y="20" width="2" height="2" fill="#000"/><rect x="42" y="20" width="2" height="2" fill="#000"/><rect x="48" y="20" width="2" height="2" fill="#000"/><rect x="54" y="20" width="2" height="2" fill="#000"/>
+                            <rect x="0" y="24" width="2" height="2" fill="#000"/><rect x="4" y="24" width="2" height="2" fill="#000"/><rect x="10" y="24" width="2" height="2" fill="#000"/><rect x="16" y="24" width="2" height="2" fill="#000"/><rect x="20" y="24" width="2" height="2" fill="#000"/><rect x="26" y="24" width="2" height="2" fill="#000"/><rect x="32" y="24" width="2" height="2" fill="#000"/><rect x="38" y="24" width="2" height="2" fill="#000"/><rect x="44" y="24" width="2" height="2" fill="#000"/><rect x="50" y="24" width="2" height="2" fill="#000"/><rect x="56" y="24" width="2" height="2" fill="#000"/>
+                            <rect x="2" y="28" width="2" height="2" fill="#000"/><rect x="8" y="28" width="2" height="2" fill="#000"/><rect x="14" y="28" width="2" height="2" fill="#000"/><rect x="18" y="28" width="2" height="2" fill="#000"/><rect x="22" y="28" width="2" height="2" fill="#000"/><rect x="28" y="28" width="2" height="2" fill="#000"/><rect x="34" y="28" width="2" height="2" fill="#000"/><rect x="40" y="28" width="2" height="2" fill="#000"/><rect x="46" y="28" width="2" height="2" fill="#000"/><rect x="52" y="28" width="2" height="2" fill="#000"/>
+                            <rect x="0" y="32" width="2" height="2" fill="#000"/><rect x="6" y="32" width="2" height="2" fill="#000"/><rect x="12" y="32" width="2" height="2" fill="#000"/><rect x="16" y="32" width="2" height="2" fill="#000"/><rect x="24" y="32" width="2" height="2" fill="#000"/><rect x="30" y="32" width="2" height="2" fill="#000"/><rect x="36" y="32" width="2" height="2" fill="#000"/><rect x="42" y="32" width="2" height="2" fill="#000"/><rect x="48" y="32" width="2" height="2" fill="#000"/><rect x="54" y="32" width="2" height="2" fill="#000"/>
+                            <rect x="4" y="36" width="2" height="2" fill="#000"/><rect x="10" y="36" width="2" height="2" fill="#000"/><rect x="18" y="36" width="2" height="2" fill="#000"/><rect x="22" y="36" width="2" height="2" fill="#000"/><rect x="26" y="36" width="2" height="2" fill="#000"/><rect x="32" y="36" width="2" height="2" fill="#000"/><rect x="38" y="36" width="2" height="2" fill="#000"/><rect x="44" y="36" width="2" height="2" fill="#000"/><rect x="50" y="36" width="2" height="2" fill="#000"/><rect x="56" y="36" width="2" height="2" fill="#000"/>
+                            <rect x="0" y="40" width="2" height="2" fill="#000"/><rect x="8" y="40" width="2" height="2" fill="#000"/><rect x="12" y="40" width="2" height="2" fill="#000"/><rect x="16" y="40" width="2" height="2" fill="#000"/><rect x="20" y="40" width="2" height="2" fill="#000"/><rect x="28" y="40" width="2" height="2" fill="#000"/><rect x="34" y="40" width="2" height="2" fill="#000"/><rect x="40" y="40" width="2" height="2" fill="#000"/><rect x="46" y="40" width="2" height="2" fill="#000"/><rect x="52" y="40" width="2" height="2" fill="#000"/>
+                            <rect x="16" y="46" width="2" height="2" fill="#000"/><rect x="22" y="46" width="2" height="2" fill="#000"/><rect x="28" y="46" width="2" height="2" fill="#000"/><rect x="34" y="46" width="2" height="2" fill="#000"/><rect x="40" y="46" width="2" height="2" fill="#000"/>
+                            <rect x="18" y="50" width="2" height="2" fill="#000"/><rect x="24" y="50" width="2" height="2" fill="#000"/><rect x="30" y="50" width="2" height="2" fill="#000"/><rect x="36" y="50" width="2" height="2" fill="#000"/><rect x="42" y="50" width="2" height="2" fill="#000"/><rect x="46" y="50" width="2" height="2" fill="#000"/><rect x="52" y="50" width="2" height="2" fill="#000"/>
+                            <rect x="16" y="54" width="2" height="2" fill="#000"/><rect x="20" y="54" width="2" height="2" fill="#000"/><rect x="26" y="54" width="2" height="2" fill="#000"/><rect x="32" y="54" width="2" height="2" fill="#000"/><rect x="38" y="54" width="2" height="2" fill="#000"/><rect x="48" y="54" width="2" height="2" fill="#000"/><rect x="54" y="54" width="2" height="2" fill="#000"/>
+                            <rect x="18" y="58" width="2" height="2" fill="#000"/><rect x="24" y="58" width="2" height="2" fill="#000"/><rect x="30" y="58" width="2" height="2" fill="#000"/><rect x="36" y="58" width="2" height="2" fill="#000"/><rect x="42" y="58" width="2" height="2" fill="#000"/><rect x="46" y="58" width="2" height="2" fill="#000"/><rect x="50" y="58" width="2" height="2" fill="#000"/><rect x="56" y="58" width="2" height="2" fill="#000"/>
+                        </svg>
+                    </div>
+                    <div class="qr-label">과정 개요 및<br>프로젝트 결과</div>
+                </div>
+                
+                <div class="contact-section">
+                    <div class="contact">
+                        문의 : 02-XXX-XXXX<br>
+                        aicampus@modulabs.co.kr
+                    </div>
+                </div>
+                
+                <!-- 리본 메달 SVG -->
+                <svg class="ribbon-medal-svg" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="goldOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f4d03f"/>
+                            <stop offset="50%" stop-color="#c9a227"/>
+                            <stop offset="100%" stop-color="#f4d03f"/>
+                        </linearGradient>
+                        <linearGradient id="goldInner" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#c9a227"/>
+                            <stop offset="50%" stop-color="#f4d03f"/>
+                            <stop offset="100%" stop-color="#c9a227"/>
+                        </linearGradient>
+                        <linearGradient id="ribbon" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#1a365d"/>
+                            <stop offset="50%" stop-color="#2c5282"/>
+                            <stop offset="100%" stop-color="#1a365d"/>
+                        </linearGradient>
+                        <filter id="shadow">
+                            <feDropShadow dx="1" dy="2" stdDeviation="2" flood-opacity="0.25"/>
+                        </filter>
+                    </defs>
+                    
+                    <!-- 왼쪽 리본: 메달 뒤에서 왼쪽 바깥으로 펼쳐지며 내려감 -->
+                    <path d="M42 32 L38 32 Q25 50, 15 90 L15 108 L22 98 L29 108 L29 85 Q35 55, 42 38 Z" fill="url(#ribbon)"/>
+                    
+                    <!-- 오른쪽 리본: 메달 뒤에서 오른쪽 바깥으로 펼쳐지며 내려감 -->
+                    <path d="M58 32 L62 32 Q75 50, 85 90 L85 108 L78 98 L71 108 L71 85 Q65 55, 58 38 Z" fill="url(#ribbon)"/>
+                    
+                    <!-- 메달 외곽 원 -->
+                    <circle cx="50" cy="30" r="26" fill="url(#goldOuter)" stroke="#a8860c" stroke-width="2" filter="url(#shadow)"/>
+                    
+                    <!-- 메달 내부 원 -->
+                    <circle cx="50" cy="30" r="19" fill="url(#goldInner)" stroke="#a8860c" stroke-width="1.5"/>
+                    
+                    <!-- 별 모양 -->
+                    <polygon points="50,14 53,24 64,24 55,31 58,42 50,35 42,42 45,31 36,24 47,24" fill="#8b6914"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
